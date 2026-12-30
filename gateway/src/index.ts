@@ -1,7 +1,7 @@
 import { env as globalEnv } from "cloudflare:workers";
 import { AuthorizationError, CimdFetchError, OAuthProvider, type OAuthHelpers, type OAuthResourceContext } from "@cloudflare/workers-oauth-provider";
 import { connectedPage, connectPage, errorPage, landingPage, privacyPage } from "./pages";
-import { isPostQuantum, parseWorkerUrl, readLimited } from "./policy";
+import { isPostQuantum, parseWorkerUrl, rateLimitKey, readLimited } from "./policy";
 
 type GatewayEnv = Env & { OAUTH_PROVIDER: OAuthHelpers };
 /** Encrypted by the OAuth library. Only a holder of the connection's token can decrypt it. */
@@ -12,7 +12,7 @@ const MAX_BYTES = 64_000;
 const publicUrl = new URL(globalEnv.PUBLIC_URL);
 
 const keyExchange = (request: Request) => request.cf?.tlsClientKeyExchangeGroup;
-const clientIp = (request: Request) => request.headers.get("CF-Connecting-IP") ?? "unknown";
+const clientKey = (request: Request) => rateLimitKey(request.headers.get("CF-Connecting-IP") ?? "unknown");
 
 function callWorker(connection: Connection, body: string, protocolVersion?: string | null) {
   return fetch(connection.workerUrl, {
@@ -52,7 +52,7 @@ async function authorize(request: Request, env: GatewayEnv): Promise<Response> {
   if (!isPostQuantum(keyExchange(request))) {
     return errorPage("Your browser did not use post-quantum encryption. Update it, or check for a proxy or antivirus that inspects HTTPS.", 426);
   }
-  if (!(await env.CONNECT_LIMIT.limit({ key: clientIp(request) })).success) {
+  if (!(await env.CONNECT_LIMIT.limit({ key: clientKey(request) })).success) {
     return errorPage("Too many attempts. Wait a minute.", 429);
   }
 
@@ -180,7 +180,7 @@ const provider = new OAuthProvider<GatewayEnv>({
 export default {
   async fetch(request, env, ctx) {
     const { pathname } = new URL(request.url);
-    if (pathname === "/oauth/register" && !(await env.REGISTER_LIMIT.limit({ key: clientIp(request) })).success) {
+    if (pathname === "/oauth/register" && !(await env.REGISTER_LIMIT.limit({ key: clientKey(request) })).success) {
       return new Response("Too many requests\n", { status: 429, headers: { "Retry-After": "60" } });
     }
     // The provider would also accept paths below /mcp.

@@ -44,6 +44,11 @@ test("rejects missing and wrong tokens", async () => {
   }
 });
 
+test("refuses unencrypted requests", async () => {
+  const response = await worker.fetch("http://w.example.workers.dev/mcp", { method: "POST", headers: { Authorization: `Bearer ${token}` } });
+  assert.equal(response.status, 403);
+});
+
 test("refuses to run with the example token", async () => {
   const open = await start("replace-me");
   try {

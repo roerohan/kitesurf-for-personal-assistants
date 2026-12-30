@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { isPostQuantum, parseWorkerUrl, readLimited } from "../src/policy.ts";
+import { isPostQuantum, parseWorkerUrl, rateLimitKey, readLimited } from "../src/policy.ts";
 
 test("normalizes Worker URLs", () => {
   for (const url of ["https://w.me.workers.dev", "https://w.me.workers.dev/", " https://W.me.workers.dev/mcp/ "]) {
@@ -18,6 +18,12 @@ test("rejects unsafe Worker URLs", () => {
 test("accepts only confirmed post-quantum key exchange", () => {
   for (const group of ["X25519MLKEM768", "SecP256r1MLKEM768"]) assert.equal(isPostQuantum(group), true, group);
   for (const group of ["X25519", "P-256", "NONE", "UNK", undefined]) assert.equal(isPostQuantum(group), false, group);
+});
+
+test("counts an IPv6 /64 as one visitor", () => {
+  assert.equal(rateLimitKey("2001:db8:1:2:3:4:5:6"), rateLimitKey("2001:db8:1:2::9"));
+  assert.notEqual(rateLimitKey("2001:db8:1:2::9"), rateLimitKey("2001:db8:1:3::9"));
+  assert.notEqual(rateLimitKey("192.0.2.1"), rateLimitKey("192.0.2.2"));
 });
 
 test("stops reading an endless body at the limit", async () => {

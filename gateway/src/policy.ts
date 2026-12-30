@@ -25,6 +25,9 @@ export function parseWorkerUrl(input: string, gatewayHost: string): string {
 /** True only when Cloudflare confirms a post-quantum group. Unknown and unreported groups fail. */
 export const isPostQuantum = (group: unknown) => typeof group === "string" && group.toUpperCase().includes("MLKEM");
 
+/** One visitor usually controls a whole IPv6 /64, so limits count that as one address. */
+export const rateLimitKey = (ip: string) => (ip.includes(":") ? ip.split("::")[0].split(":").slice(0, 4).join(":") : ip);
+
 /** Reads a body as text, stopping as soon as it passes the limit. */
 export async function readLimited(body: ReadableStream<Uint8Array> | null, maxBytes: number): Promise<string> {
   const decoder = new TextDecoder();

@@ -111,11 +111,15 @@ function isAuthorized(request: Request, token: string) {
 
 export default {
   async fetch(request, env) {
-    const { pathname } = new URL(request.url);
+    const { pathname, protocol, hostname } = new URL(request.url);
     if (pathname === "/") {
       return new Response("Kitesurf MCP server is running. Add /mcp to this URL in your assistant.\n");
     }
     if (pathname !== "/mcp") return new Response("Not found\n", { status: 404 });
+    // workers.dev also answers plain http, which would expose the token and pages.
+    if (protocol !== "https:" && !["localhost", "127.0.0.1"].includes(hostname)) {
+      return new Response("Use https:// in the server URL.\n", { status: 403 });
+    }
 
     // Refuse to run with the example token, so nobody deploys an open browser by accident.
     if ((env.MCP_TOKEN ?? "").length < MIN_TOKEN_LENGTH) {
