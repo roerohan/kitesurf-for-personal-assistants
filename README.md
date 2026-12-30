@@ -18,6 +18,18 @@ Unofficial. Not affiliated with Cloudflare.
 
 To use a different Worker later, remove the connection from your assistant and add it again.
 
+## Which one should I use?
+
+| | Through the gateway | Without the gateway |
+|---|---|---|
+| Setup | One URL for everyone, then a page that checks your details | Enter your Worker URL and a header yourself |
+| Works with | Assistants that support OAuth | Assistants that support custom headers |
+| Your Worker token | Stored encrypted by the gateway. Your assistant gets a separate sign-in | Stored by your assistant |
+| Who can see requests and pages in transit | Your assistant, your Worker and the gateway | Your assistant and your Worker |
+| If the gateway is down | Stops working | Not affected |
+
+Use the gateway for the easiest setup, or if your assistant only supports OAuth. Connect directly if you want nothing to pass through someone else's server. Browsing runs on your own Cloudflare account either way.
+
 ## Use it without the gateway
 
 Your assistant can talk to your Worker directly, so nothing passes through anyone else's server. Deploy the Worker with steps 1 and 2 above, then add a remote MCP server with:
