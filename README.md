@@ -18,6 +18,28 @@ Unofficial. Not affiliated with Cloudflare.
 
 To use a different Worker later, remove the connection from your assistant and add it again.
 
+## Set up with your coding agent
+
+Paste this into a coding agent that can run commands on your computer, such as Claude Code, Codex or Cursor. It deploys the Worker, then tells you what to enter in your personal assistant.
+
+```text
+Set up https://github.com/roerohan/kitesurf-for-personal-assistants on my Cloudflare account.
+
+1. Clone the repo, read README.md and wrangler.jsonc, and run `npm ci` in the repo root. Do not deploy the gateway/ folder. I will use the hosted one.
+2. Run `npx wrangler whoami`. If I am not logged in, ask me to run `npx wrangler login`. If I have more than one account, ask me which to use.
+3. Run `npx wrangler deployments list` in the repo root. If a Worker with this name already exists, stop and ask me before replacing it.
+4. Create ~/.kitesurf-mcp-token.env, readable only by me, containing one line: MCP_TOKEN=<output of `openssl rand -hex 32`>. If the file already exists, reuse it. Never print the token, put it in the chat, or commit it.
+5. Run `npx wrangler deploy --secrets-file ~/.kitesurf-mcp-token.env` and note the workers.dev URL.
+6. Check it: POST {"jsonrpc":"2.0","id":1,"method":"tools/list"} to <worker URL>/mcp with the headers "Content-Type: application/json", "Accept: application/json, text/event-stream" and "Authorization: Bearer <token>". Read the token from the file inside the command. Expect read_page, get_links and screenshot. Without the token, expect 401. A new workers.dev address can take a minute to respond.
+7. Finish by telling me:
+   - my Worker URL, and that my token is in ~/.kitesurf-mcp-token.env
+   - to add https://mcp.ks4pa.roerohan.com/mcp to my personal assistant as a remote MCP server, then enter the Worker URL and token on the page that opens
+   - that the gateway can see requests as they pass, and how to connect directly instead
+   - to test it with: "Use kitesurf to read https://example.com"
+
+If a step fails, show me the error and stop. Do not change anything else on my Cloudflare account.
+```
+
 ## Tools
 
 | Tool | Returns |
