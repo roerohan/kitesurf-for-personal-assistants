@@ -187,6 +187,20 @@ test("serves only the exact MCP path and limits request size", async () => {
   assert.equal((await send("/mcp/", "{}")).status, 404);
   assert.equal((await send("/mcp/sub", "{}")).status, 404);
   assert.equal((await send("/mcp", "x".repeat(70_000))).status, 413);
+  const oversized = await fetch(`${origin}/oauth/token`, { method: "POST", body: new URLSearchParams({ code: "x".repeat(70_000) }) });
+  assert.equal(oversized.status, 413);
+});
+
+test("a crafted sign-in link cannot redirect visitors to another site", async () => {
+  const { client_id } = await openConnectPage();
+  for (const bad of [{ response_type: "bad" }, { response_type: "code" }, { response_type: "code", resource: "https://other.example.com" }]) {
+    const query = new URLSearchParams({ client_id, redirect_uri: REDIRECT, ...bad });
+    const headers = { "CF-Connecting-IP": "192.0.2.250" };
+    const response = await fetch(`${origin}/authorize?${query}`, { headers, redirect: "manual" });
+    assert.equal(response.status, 400);
+    assert.equal(response.headers.get("Location"), null);
+    assert.equal(response.headers.get("Refresh"), null);
+  }
 });
 
 test("cancel returns to the assistant without access", async () => {

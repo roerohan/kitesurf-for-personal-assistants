@@ -75,7 +75,7 @@ export const landingPage = (origin: string) =>
   html(
     "Kitesurf for personal assistants",
     `<h1>Let your assistant browse from your own Cloudflare account</h1>
-<p class="lead">This connects any personal assistant that supports remote MCP servers to <a href="https://kitesurf.dev/">Kitesurf</a>, a lightweight browser, through a Worker you own. Pages open without your cookies or logins.</p>
+<p class="lead">This connects any personal assistant that supports remote MCP servers with OAuth to <a href="https://kitesurf.dev/">Kitesurf</a>, a lightweight browser, through a Worker you own. Pages open without your cookies or logins.</p>
 <p class="actions"><a class="button" href="https://deploy.workers.cloudflare.com/?url=${REPO}">Deploy to Cloudflare</a><a class="button plain" href="${REPO}">View source</a></p>
 <ol class="flow" aria-label="How a request travels">
 <li>Your assistant<span>asks for a page</span></li>
@@ -113,12 +113,13 @@ export function connectPage(details: ConsentDescription, handle: string, headers
     ? `Published by <strong>${escape(details.clientDomain)}</strong>.`
     : "This app registered itself, so its name is not verified.";
   const loopback = details.redirectIsLoopback
-    ? "<p><strong>This sends access to an app on your computer.</strong> Continue only if you just started connecting from it.</p>"
+    ? "<p><strong>This sends access to an app on your computer.</strong></p>"
     : "";
   return page(
     `Connect ${details.clientName} to your Worker`,
     `${error && `<p class="error" role="alert"><strong>Not connected.</strong> ${escape(error)}</p>`}
 <p>${origin} Access will be sent to <strong>${escape(details.redirectHost)}</strong>.</p>${loopback}
+<p><strong>Continue only if you just started this from your assistant.</strong> If someone sent you a link to this page, close it.</p>
 <p>It will be able to open public web pages through your Worker. No Worker yet? <a href="/">Set one up</a>.</p>
 <form method="post" action="/authorize">
 <input type="hidden" name="handle" value="${escape(handle)}">
@@ -150,10 +151,10 @@ export function connectedPage(redirectTo: string, headers: Headers): Response {
 export const privacyPage = () =>
   page(
     "Privacy",
-    `<p><strong>Stored:</strong> your Worker URL and token, encrypted with AES-256-GCM under a key that only your assistant's sign-in tokens can unlock. Also a random connection ID, your assistant's name and callback address, and timestamps.</p>
+    `<p><strong>Stored:</strong> your Worker URL and token, encrypted with AES-256-GCM under a key that only your assistant's sign-in tokens can unlock. Also a random connection ID, timestamps, and what your assistant's app says about itself, such as its name, callback address, website links and support contacts.</p>
 <p><strong>Seen but not stored:</strong> the page addresses your assistant requests and the results. They pass through this gateway in readable form.</p>
-<p><strong>Logged:</strong> this gateway does not save logs. While the operator is watching live logs, they can see request details such as IP address and location. Your IP address is also used briefly for rate limiting. Cloudflare, which hosts this gateway, processes IP addresses too.</p>
-<p><strong>Expiry:</strong> a connection expires 30 days after your assistant last renews its sign-in.</p>
+<p><strong>Logged:</strong> this gateway does not save logs. While the operator is watching live logs, they can see request details such as IP address, location and the app's address. Your IP address is also used briefly for rate limiting. Cloudflare, which hosts this gateway, processes IP addresses too.</p>
+<p><strong>Expiry:</strong> a connection expires 30 days after your assistant last renews its sign-in. The app's own details can be kept for longer, about 90 days after they were last renewed.</p>
 <p><strong>To disconnect:</strong> remove the plugin, then change MCP_TOKEN on your Worker. The stored copy stops working, and is deleted when the connection expires.</p>
 <p>To avoid this gateway entirely, connect your assistant directly to your own Worker.</p>
 <p><strong>Contact:</strong> this gateway is run by roerohan. Ask questions at <a href="https://x.com/roerohan">x.com/roerohan</a>.</p>

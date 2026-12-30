@@ -19,7 +19,7 @@ Changing the domain later disconnects everyone.
 | Where | Protection |
 |---|---|
 | Stored Worker URLs and tokens | AES-256-GCM, under a key only that connection's OAuth tokens can unlock |
-| Browser to gateway | Post-quantum TLS (ML-KEM hybrid) required |
+| Browser to the connect page | Post-quantum TLS (ML-KEM hybrid) required |
 | Assistant to gateway | Post-quantum TLS if supported. Set `REQUIRE_PQ_ASSISTANTS` to `"true"` to require it |
 | Gateway to Worker | TLS, negotiated by Cloudflare. Post-quantum is not verified |
 

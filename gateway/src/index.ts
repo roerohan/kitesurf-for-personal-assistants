@@ -102,7 +102,7 @@ async function authorize(request: Request, env: GatewayEnv): Promise<Response> {
     });
     return connectedPage(redirectTo, approved.headers);
   } catch (error) {
-    if (error instanceof AuthorizationError && error.redirectTo) return Response.redirect(error.redirectTo, 302);
+    // Never redirect here. Anyone can register an app, so that would let them bounce visitors anywhere.
     if (error instanceof AuthorizationError) return errorPage(error.description);
     if (error instanceof RangeError) return errorPage("That form was too large.", 413);
     if (error instanceof CimdFetchError) return errorPage("This app could not be verified.");
@@ -174,6 +174,7 @@ const provider = new OAuthProvider<GatewayEnv>({
   scopesSupported: [SCOPE, "offline_access"],
   requiredScopes: [SCOPE],
   refreshTokenIdleTTL: 30 * 86_400,
+  onError: () => {}, // The default logs text sent by the caller.
 });
 
 export default {
@@ -188,6 +189,14 @@ export default {
     const carriesTokens = pathname === "/mcp" || pathname.startsWith("/oauth/");
     if (carriesTokens && env.REQUIRE_PQ_ASSISTANTS !== "false" && !isPostQuantum(keyExchange(request))) {
       return new Response("This gateway requires post-quantum TLS.\n", { status: 426 });
+    }
+    // The provider reads token requests without a size limit, before checking who sent them.
+    if (pathname.startsWith("/oauth/") && request.body) {
+      try {
+        request = new Request(request, { body: await readLimited(request.body, MAX_BYTES) });
+      } catch {
+        return new Response("Request too large\n", { status: 413 });
+      }
     }
     return provider.fetch(request, env as GatewayEnv, ctx);
   },
