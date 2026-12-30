@@ -28,6 +28,8 @@ Your assistant can talk to your Worker directly, so nothing passes through anyon
 | Header name | `Authorization` |
 | Header value | `Bearer <your token>` |
 
+This works with any assistant that lets you set a custom header on a remote MCP server.
+
 In the Grok Bot desktop app:
 
 1. Open **Connect apps**, then **Add a custom connector**.
@@ -35,7 +37,11 @@ In the Grok Bot desktop app:
 3. Under **HTTP headers**, set **Key** to `Authorization` and **Value** to `Bearer <your token>`, including the word `Bearer` and the space.
 4. Leave **Client ID** empty and choose **Add plugin**.
 
-Your assistant stores the token in this setup. It must support custom headers. If it only supports OAuth, use the gateway, or [host your own](gateway/README.md).
+For Dots, use the gateway. OpenAI's [authentication guide](https://developers.openai.com/plugins/build/auth) says ChatGPT cannot send custom API keys, and the gateway signs in with OAuth instead. Neither route has been tested with Dots yet.
+
+For any other assistant, look for a headers field when you add the server. If it only supports OAuth, use the gateway, or [host your own](gateway/README.md).
+
+Without the gateway, your assistant stores the token itself.
 
 ## Set up with your coding agent
 
