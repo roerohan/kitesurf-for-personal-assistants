@@ -22,7 +22,8 @@ async function browse(env: Env, action: Action, target: string, waitForJs: boole
   const options = {
     url: parsePublicUrl(target),
     ...(waitForJs && { gotoOptions: { waitUntil: "networkidle2" } }),
-    ...((env.BROWSER_ENGINE as string) !== "chromium" && { browser: "kitesurf" }),
+    // Only set for local development, where Kitesurf is not available.
+    ...((env as { BROWSER_ENGINE?: string }).BROWSER_ENGINE !== "chromium" && { browser: "kitesurf" }),
     ...extra,
   };
   // One cast: the three actions have separate overloads but share these options.

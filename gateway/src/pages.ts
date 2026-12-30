@@ -88,7 +88,7 @@ export const landingPage = (origin: string) =>
 <ol class="steps">
 <li><div><h3>Deploy your Worker</h3>
 <p>Run this to make a token, and save it:</p><code class="copy">openssl rand -hex 32</code>
-<p>Then <a href="https://deploy.workers.cloudflare.com/?url=${REPO}">deploy to Cloudflare</a> and paste the token as <code>MCP_TOKEN</code>.</p></div></li>
+<p>Then <a href="https://deploy.workers.cloudflare.com/?url=${REPO}">deploy to Cloudflare</a> and paste the token as <code>MCP_TOKEN</code>. If it says you need Workers Paid, note that the Free plan <a href="https://developers.cloudflare.com/browser-run/pricing/">includes 10 minutes of browsing a day</a>.</p></div></li>
 <li><div><h3>Add this address to your assistant</h3>
 <p>Look for custom connectors or MCP servers in its settings, and add a remote one with this URL:</p>
 <code class="copy">${escape(origin)}/mcp</code></div></li>

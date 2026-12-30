@@ -9,7 +9,7 @@ Unofficial. Not affiliated with Cloudflare.
 ## Setup
 
 1. Generate a token with `openssl rand -hex 32` and save it.
-2. Click the button above. Paste the token as `MCP_TOKEN`, replacing the default.
+2. Click the button above. Paste the token as `MCP_TOKEN`, replacing the default. Cloudflare may say this needs Workers Paid, but its [pricing page](https://developers.cloudflare.com/browser-run/pricing/) includes 10 minutes of browser time a day on the Free plan.
 3. Connect your assistant in one of two ways:
    - **Through the gateway.** Add `https://mcp.ks4pa.roerohan.com/mcp` as a remote MCP server. Enter your Worker URL and token on the page that opens. The [gateway](gateway/README.md) then forwards your assistant's requests to your Worker, and can see them as they pass.
    - **Without the gateway.** Connect straight to your Worker. See [Use it without the gateway](#use-it-without-the-gateway).
