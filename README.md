@@ -12,11 +12,30 @@ Unofficial. Not affiliated with Cloudflare.
 2. Click the button above. Paste the token as `MCP_TOKEN`, replacing the default.
 3. Connect your assistant in one of two ways:
    - **Through the gateway.** Add `https://mcp.ks4pa.roerohan.com/mcp` as a remote MCP server, or install the plugin. Enter your Worker URL and token on the page that opens. The [gateway](gateway/README.md) then forwards your assistant's requests to your Worker, and can see them as they pass.
-   - **Direct.** Add `https://<your-worker>.workers.dev/mcp` as a remote MCP server, with the HTTP header `Authorization` set to `Bearer <your token>`. Nothing passes through the gateway.
+   - **Without the gateway.** Connect straight to your Worker. See [Use it without the gateway](#use-it-without-the-gateway).
 4. If you did not install the plugin, ask your assistant to save the contents of [SKILL.md](skills/kitesurf/SKILL.md) as a private skill called "kitesurf".
 5. Try it: "Use kitesurf to read https://example.com".
 
 To use a different Worker later, remove the connection from your assistant and add it again.
+
+## Use it without the gateway
+
+Your assistant can talk to your Worker directly, so nothing passes through anyone else's server. Deploy the Worker with steps 1 and 2 above, then add a remote MCP server with:
+
+| Setting | Value |
+|---|---|
+| URL | `https://<your-worker>.workers.dev/mcp` |
+| Header name | `Authorization` |
+| Header value | `Bearer <your token>` |
+
+In the Grok Bot desktop app:
+
+1. Open **Connect apps**, then **Add a custom connector**.
+2. Set **Type** to **Remote HTTPS** and **Server URL** to your Worker URL ending in `/mcp`.
+3. Under **HTTP headers**, set **Key** to `Authorization` and **Value** to `Bearer <your token>`, including the word `Bearer` and the space.
+4. Leave **Client ID** empty and choose **Add plugin**.
+
+Your assistant stores the token in this setup. It must support custom headers. If it only supports OAuth, use the gateway, or [host your own](gateway/README.md).
 
 ## Set up with your coding agent
 
@@ -34,7 +53,7 @@ Set up https://github.com/roerohan/kitesurf-for-personal-assistants on my Cloudf
 7. Finish by telling me:
    - my Worker URL, and that my token is in ~/.kitesurf-mcp-token.env
    - to add https://mcp.ks4pa.roerohan.com/mcp to my personal assistant as a remote MCP server, then enter the Worker URL and token on the page that opens
-   - that the gateway can see requests as they pass, and how to connect directly instead
+   - that the gateway can see requests as they pass, and that README.md explains how to connect without it
    - to test it with: "Use kitesurf to read https://example.com"
 
 If a step fails, show me the error and stop. Do not change anything else on my Cloudflare account.

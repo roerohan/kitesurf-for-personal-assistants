@@ -97,7 +97,7 @@ export const landingPage = (origin: string) =>
 </ol>
 <div class="split">
 <div><h3>What it can do</h3><p>Read a public page, list its links, or take a screenshot.</p><p class="muted">It cannot log in, click, type, play video or pass bot checks. Your assistant's own browser is better for those.</p></div>
-<div><h3>What this gateway sees</h3><p>Your Worker URL and token are stored encrypted. Requests and pages pass through in readable form and are not saved. <a href="/privacy">Privacy</a></p><p class="muted">To skip the gateway, add your Worker's own <code>/mcp</code> address to your assistant, with the header <code>Authorization: Bearer</code> and your token.</p></div>
+<div><h3>What this gateway sees</h3><p>Your Worker URL and token are stored encrypted. Requests and pages pass through in readable form and are not saved. <a href="/privacy">Privacy</a></p><p class="muted">Prefer not to use it? <a href="${REPO}#use-it-without-the-gateway">Connect your assistant straight to your Worker</a>.</p></div>
 </div>
 <footer><span>Unofficial. Not affiliated with Cloudflare.</span><a href="${REPO}">GitHub</a><a href="/privacy">Privacy</a></footer>`,
     200,
