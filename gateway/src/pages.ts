@@ -151,9 +151,10 @@ export const privacyPage = () =>
     "Privacy",
     `<p><strong>Stored:</strong> your Worker URL and token, encrypted with AES-256-GCM under a key that only your assistant's sign-in tokens can unlock. Also a random connection ID, your assistant's name and callback address, and timestamps.</p>
 <p><strong>Seen but not stored:</strong> the page addresses your assistant requests and the results. They pass through this gateway in readable form.</p>
-<p><strong>Logged:</strong> nothing is saved. Live logs, when open, show the type of TLS encryption your assistant used. Your IP address is used briefly for rate limiting.</p>
+<p><strong>Logged:</strong> this gateway does not save logs. While the operator is watching live logs, they can see request details such as IP address and location. Your IP address is also used briefly for rate limiting. Cloudflare, which hosts this gateway, processes IP addresses too.</p>
 <p><strong>Expiry:</strong> a connection expires 30 days after your assistant last renews its sign-in.</p>
 <p><strong>To disconnect:</strong> remove the plugin, then change MCP_TOKEN on your Worker. The stored copy stops working, and is deleted when the connection expires.</p>
 <p>To avoid this gateway entirely, connect your assistant directly to your own Worker.</p>
+<p><strong>Contact:</strong> this gateway is run by roerohan. Ask questions at <a href="https://x.com/roerohan">x.com/roerohan</a>.</p>
 <p><a href="/">Back to setup</a></p>`,
   );
