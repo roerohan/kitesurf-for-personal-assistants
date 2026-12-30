@@ -1,0 +1,11 @@
+{
+  "name": "kitesurf-for-personal-assistants",
+  "version": "0.1.0",
+  "description": "Read and screenshot public web pages through Kitesurf on your own Cloudflare account. Unofficial.",
+  "author": {
+    "name": "roerohan"
+  },
+  "repository": "https://github.com/roerohan/kitesurf-for-personal-assistants",
+  "license": "MIT",
+  "logo": "assets/logo.svg"
+}

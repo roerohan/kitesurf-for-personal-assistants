@@ -1,0 +1,145 @@
+import type { ConsentDescription } from "@cloudflare/workers-oauth-provider";
+
+const REPO = "https://github.com/roerohan/kitesurf-for-personal-assistants";
+const escape = (value: string) => value.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
+
+const SECURITY_HEADERS = {
+  "Content-Type": "text/html; charset=utf-8",
+  "Cache-Control": "no-store",
+  "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; img-src data:; frame-ancestors 'none'; base-uri 'none'",
+  "Referrer-Policy": "same-origin",
+  "X-Content-Type-Options": "nosniff",
+};
+
+const FAVICON =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 15C8 5 20 3 28 10 20 9 11 11 4 15Z' fill='%23ff4801'/%3E%3Cpath d='M4 26q4-4 8 0t8 0 8 0' fill='none' stroke='%23ff4801' stroke-width='2.5'/%3E%3C/svg%3E";
+
+const STYLE = `
+:root{color-scheme:light dark;--bg:#fffbf5;--card:#fffdfb;--text:#521000;--muted:#7d4a35;--line:#ebd5c1;--accent:#c93400;--button:#c93400;--on-button:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#1a120e;--card:#221813;--text:#ffeee2;--muted:#cbab98;--line:#4a3427;--accent:#ff8a5c;--button:#ff6a2b;--on-button:#1a0a02}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 Inter,ui-sans-serif,system-ui,sans-serif}
+main{max-width:34rem;margin:0 auto;padding:3rem 1.25rem}
+main.wide{max-width:58rem;padding-top:4.5rem}
+h1,h2,h3{line-height:1.15;font-weight:550;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:1.75rem;margin-bottom:1rem}
+.wide h1{font-size:clamp(2.2rem,6vw,3.6rem);max-width:14em;letter-spacing:-.035em}
+h2{font-size:1.5rem;margin:4rem 0 1.25rem}
+h3{font-size:1.1rem;margin-bottom:.5rem}
+p{margin:0 0 .9rem}
+a{color:var(--accent);text-underline-offset:.2em}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.lead{font-size:1.15rem;color:var(--muted);max-width:36rem;margin:1.25rem 0 2rem}
+.muted{color:var(--muted)}
+code{font:.88em ui-monospace,SFMono-Regular,Menlo,monospace}
+.copy{display:block;user-select:all;overflow-wrap:anywhere;background:var(--bg);border:1px solid var(--line);padding:.6rem .75rem;margin-bottom:.9rem}
+.button,button{display:inline-block;font:inherit;font-weight:550;border:1px solid var(--button);border-radius:99px;padding:.6rem 1.25rem;cursor:pointer;text-decoration:none;background:var(--button);color:var(--on-button)}
+.plain{background:none;color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:.75rem}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);list-style:none;padding:0;margin:3.5rem 0 0;border:1px solid var(--line);background:var(--card)}
+.flow li{padding:1.1rem 1.25rem;position:relative}
+.flow li+li{border-left:1px dashed var(--line)}
+.flow li+li::before{content:"\\2192";position:absolute;left:-.6rem;top:1rem;width:1.2rem;text-align:center;background:var(--card);color:var(--accent)}
+.flow span{display:block;font-size:.88rem;color:var(--muted)}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0;border:1px solid var(--line);background:var(--card)}
+.steps li{counter-increment:s;display:grid;grid-template-columns:3rem minmax(0,1fr);padding:1.5rem 1.25rem}
+.steps li+li{border-top:1px solid var(--line)}
+.steps li::before{content:counter(s);color:var(--accent);font-size:1.1rem;line-height:1.15}
+.steps div>:last-child,.split p:last-child{margin-bottom:0}
+.split{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);background:var(--card);margin-top:4rem}
+.split>div{padding:1.5rem 1.25rem}
+.split>div+div{border-left:1px solid var(--line)}
+footer{margin-top:4rem;padding-top:1.25rem;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem;display:flex;flex-wrap:wrap;gap:.5rem 1.5rem}
+label{display:block;font-weight:550;margin:1rem 0 .35rem}
+input{width:100%;padding:.65rem .75rem;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line)}
+form .actions{margin:1.5rem 0}
+@media(max-width:44rem){.wide{padding-top:3rem}.flow,.split{grid-template-columns:1fr}.flow li+li,.split>div+div{border-left:0;border-top:1px solid var(--line)}.flow li+li::before{content:"\\2193";left:auto;right:1.25rem;top:-.85rem}.steps li{grid-template-columns:2rem minmax(0,1fr)}}
+`;
+
+function html(title: string, main: string, status = 200, headers = new Headers(), wide = false): Response {
+  for (const [name, value] of Object.entries(SECURITY_HEADERS)) headers.set(name, value);
+  const body = `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>${escape(title)}</title><link rel="icon" href="${FAVICON}"><style>${STYLE}</style></head>
+<body><main${wide ? ' class="wide"' : ""}>${main}</main></body></html>`;
+  return new Response(body, { status, headers });
+}
+
+const page = (title: string, body: string, status?: number, headers?: Headers) =>
+  html(title, `<h1>${escape(title)}</h1>${body}`, status, headers);
+
+export const landingPage = (origin: string) =>
+  html(
+    "Kitesurf for personal assistants",
+    `<h1>Let your assistant browse from your own Cloudflare account</h1>
+<p class="lead">This connects any personal assistant that supports remote MCP servers to <a href="https://kitesurf.dev/">Kitesurf</a>, a lightweight browser, through a Worker you own. Pages open without your cookies or logins.</p>
+<p class="actions"><a class="button" href="https://deploy.workers.cloudflare.com/?url=${REPO}">Deploy to Cloudflare</a><a class="button plain" href="${REPO}">View source</a></p>
+<ol class="flow" aria-label="How a request travels">
+<li>Your assistant<span>asks for a page</span></li>
+<li>This gateway<span>finds your Worker</span></li>
+<li>Your Worker<span>runs Kitesurf</span></li>
+<li>The web page<span>comes back as text or an image</span></li>
+</ol>
+<h2>Set it up</h2>
+<ol class="steps">
+<li><div><h3>Deploy your Worker</h3>
+<p>Run this to make a token, and save it:</p><code class="copy">openssl rand -hex 32</code>
+<p>Then <a href="https://deploy.workers.cloudflare.com/?url=${REPO}">deploy to Cloudflare</a> and paste the token as <code>MCP_TOKEN</code>.</p></div></li>
+<li><div><h3>Add this address to your assistant</h3>
+<p>Look for custom connectors or MCP servers in its settings, and add a remote one with this URL:</p>
+<code class="copy">${escape(origin)}/mcp</code></div></li>
+<li><div><h3>Point it to your Worker</h3>
+<p>A page opens asking for your Worker URL and token. Cloudflare shows the URL after you deploy. From then on, your assistant's requests go to that Worker. Try asking:</p>
+<code class="copy">Use kitesurf to read https://example.com</code></div></li>
+</ol>
+<div class="split">
+<div><h3>What it can do</h3><p>Read a public page, list its links, or take a screenshot.</p><p class="muted">It cannot log in, click, type, play video or pass bot checks. Your assistant's own browser is better for those.</p></div>
+<div><h3>What this gateway sees</h3><p>Your Worker URL and token are stored encrypted. Requests and pages pass through in readable form and are not saved. <a href="/privacy">Privacy</a></p><p class="muted">To skip the gateway, add your Worker's own <code>/mcp</code> address to your assistant, with the header <code>Authorization: Bearer</code> and your token.</p></div>
+</div>
+<footer><span>Unofficial. Not affiliated with Cloudflare.</span><a href="${REPO}">GitHub</a><a href="/privacy">Privacy</a></footer>`,
+    200,
+    new Headers(),
+    true,
+  );
+
+export const errorPage = (message: string, status = 400) =>
+  page("Could not connect", `<p>${escape(message)}</p><p>Start again from your assistant.</p>`, status);
+
+export function connectPage(details: ConsentDescription, handle: string, headers: Headers, error = ""): Response {
+  const origin = details.clientDomain
+    ? `Published by <strong>${escape(details.clientDomain)}</strong>.`
+    : "This app registered itself, so its name is not verified.";
+  const loopback = details.redirectIsLoopback
+    ? "<p><strong>This sends access to an app on your computer.</strong> Continue only if you just started connecting from it.</p>"
+    : "";
+  return page(
+    `Connect ${details.clientName} to your Worker`,
+    `<p>${origin} Access will be sent to <strong>${escape(details.redirectHost)}</strong>.</p>${loopback}
+<p>It will be able to open public web pages through your Worker. No Worker yet? <a href="/">Set one up</a>.</p>
+${error && `<p role="alert"><strong>${escape(error)}</strong></p>`}
+<form method="post" action="/authorize">
+<input type="hidden" name="handle" value="${escape(handle)}">
+<label for="url">Worker URL</label>
+<input id="url" name="url" type="url" required placeholder="https://your-worker.workers.dev">
+<label for="token">MCP_TOKEN</label>
+<input id="token" name="token" type="password" required autocomplete="off">
+<div class="actions"><button name="decision" value="approve">Connect</button>
+<button class="plain" name="decision" value="deny" formnovalidate>Cancel</button></div>
+</form>
+<p class="muted">Your URL and token are stored encrypted. This gateway decrypts them while handling each request. <a href="/privacy">Privacy</a></p>`,
+    error ? 400 : 200,
+    headers,
+  );
+}
+
+export const privacyPage = () =>
+  page(
+    "Privacy",
+    `<p><strong>Stored:</strong> your Worker URL and token, encrypted with AES-256-GCM under a key that only your assistant's sign-in tokens can unlock. Also a random connection ID, your assistant's name and callback address, and timestamps.</p>
+<p><strong>Seen but not stored:</strong> the page addresses your assistant requests and the results. They pass through this gateway in readable form.</p>
+<p><strong>Logged:</strong> nothing is saved. Live logs, when open, show the type of TLS encryption your assistant used. Your IP address is used briefly for rate limiting.</p>
+<p><strong>Expiry:</strong> a connection expires 30 days after your assistant last renews its sign-in.</p>
+<p><strong>To disconnect:</strong> remove the plugin, then change MCP_TOKEN on your Worker. The stored copy stops working, and is deleted when the connection expires.</p>
+<p>To avoid this gateway entirely, connect your assistant directly to your own Worker.</p>
+<p><a href="/">Back to setup</a></p>`,
+  );

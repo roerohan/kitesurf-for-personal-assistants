@@ -1,0 +1,49 @@
+# Kitesurf for personal assistants
+
+Lets your personal assistant read and screenshot public web pages with [Kitesurf](https://kitesurf.dev/), running on your own Cloudflare account. Pages open without your assistant's cookies or logins. Works with any assistant that supports remote MCP servers.
+
+Unofficial. Not affiliated with Cloudflare.
+
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/roerohan/kitesurf-for-personal-assistants)
+
+## Setup
+
+1. Generate a token with `openssl rand -hex 32` and save it.
+2. Click the button above. Paste the token as `MCP_TOKEN`, replacing the default.
+3. Connect your assistant in one of two ways:
+   - **Through the gateway.** Add `https://mcp.ks4pa.roerohan.com/mcp` as a remote MCP server, or install the plugin. Enter your Worker URL and token on the page that opens. The [gateway](gateway/README.md) then forwards your assistant's requests to your Worker, and can see them as they pass.
+   - **Direct.** Add `https://<your-worker>.workers.dev/mcp` as a remote MCP server, with the HTTP header `Authorization` set to `Bearer <your token>`. Nothing passes through the gateway.
+4. If you did not install the plugin, ask your assistant to save the contents of [SKILL.md](skills/kitesurf/SKILL.md) as a private skill called "kitesurf".
+5. Try it: "Use kitesurf to read https://example.com".
+
+To use a different Worker later, remove the connection from your assistant and add it again.
+
+## Tools
+
+| Tool | Returns |
+|---|---|
+| `read_page` | The page as Markdown, 40,000 characters at a time |
+| `get_links` | Up to 300 links from the page |
+| `screenshot` | A 1280x800 PNG of the top of the page |
+
+## Limits
+
+- It cannot log in, click, type, play video, render WebGL or pass bot challenges. Use the built-in browser for those.
+- Each call is separate, with no cookies or session. Browser Run may reuse a result for about five seconds.
+- Kitesurf is in beta, and your account's [Browser Run limits](https://developers.cloudflare.com/browser-run/limits/) apply.
+
+## Security
+
+Anyone with the token can browse using your Cloudflare account, so treat it like a password. The Worker refuses to run with the example token. It rejects IP addresses and local hostnames, and does not store pages or URLs itself.
+
+A malicious page can still contain text meant to manipulate your assistant. The tools label page content as untrusted, but that does not block prompt injection.
+
+## Development
+
+```sh
+npm install
+printf 'MCP_TOKEN=%s\nBROWSER_ENGINE=chromium\n' "$(openssl rand -hex 32)" > .dev.vars
+npm run dev
+```
+
+Kitesurf does not run locally, so `BROWSER_ENGINE=chromium` uses local Chrome instead. Run `npm run typecheck` and `npm test` before opening a pull request.

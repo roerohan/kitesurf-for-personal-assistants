@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "kitesurf-gateway",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-15",
+  // Routes outgoing requests publicly, so the gateway can reach Workers on its own account.
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // If you host your own gateway, change both to your domain. The plugin's mcp.json must match.
+  "vars": { "PUBLIC_URL": "https://mcp.ks4pa.roerohan.com", "REQUIRE_PQ_ASSISTANTS": "false" },
+  "routes": [{ "pattern": "mcp.ks4pa.roerohan.com", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false,
+  "kv_namespaces": [{ "binding": "OAUTH_KV" }],
+  "ratelimits": [
+    { "name": "CONNECT_LIMIT", "namespace_id": "4101", "simple": { "limit": 20, "period": 60 } },
+    { "name": "REGISTER_LIMIT", "namespace_id": "4102", "simple": { "limit": 60, "period": 60 } },
+    { "name": "PROXY_LIMIT", "namespace_id": "4103", "simple": { "limit": 60, "period": 60 } }
+  ],
+  // Keep off: automatic traces record the Worker URLs this gateway calls.
+  "observability": { "enabled": false, "logs": { "enabled": false }, "traces": { "enabled": false } }
+}
