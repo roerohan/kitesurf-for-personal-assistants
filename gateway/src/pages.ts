@@ -11,8 +11,9 @@ const SECURITY_HEADERS = {
   "X-Content-Type-Options": "nosniff",
 };
 
+// assets/logo.svg, inlined.
 const FAVICON =
-  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 15C8 5 20 3 28 10 20 9 11 11 4 15Z' fill='%23ff4801'/%3E%3Cpath d='M4 26q4-4 8 0t8 0 8 0' fill='none' stroke='%23ff4801' stroke-width='2.5'/%3E%3C/svg%3E";
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' fill='%23fff3e4'/%3E%3Cpath d='M52 27C66 9 98 9 113 37 95 27 72 25 52 27Z' fill='%23ff4801'/%3E%3Cpath d='M74 14.5 78 25.5M95 18.5 95 29' stroke='%23fff3e4' stroke-width='2.5'/%3E%3Cpath d='M53 27 57 72M112 36 59 73' stroke='%23521000' stroke-width='2' stroke-linecap='round'/%3E%3Cg stroke='%23521000' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' fill='none'%3E%3Cpath d='M42 74 57 73M36 84 33 97M46 84 52 95'/%3E%3Cpath d='M34 41V35'/%3E%3C/g%3E%3Ccircle cx='34' cy='33' r='3.5' fill='%23ff4801'/%3E%3Crect x='19' y='41' width='30' height='23' rx='7' fill='%23521000'/%3E%3Ccircle cx='29' cy='52' r='3' fill='%23fff3e4'/%3E%3Ccircle cx='40' cy='52' r='3' fill='%23fff3e4'/%3E%3Crect x='28' y='67' width='20' height='19' rx='5' fill='%23521000'/%3E%3Cpath d='M18 103 66 93' stroke='%23ff4801' stroke-width='7' stroke-linecap='round'/%3E%3Cpath d='M0 113q16-11 32 0t32 0 32 0 32 0V128H0Z' fill='%23521000'/%3E%3C/svg%3E";
 
 const STYLE = `
 :root{color-scheme:light dark;--bg:#fffbf5;--card:#fffdfb;--text:#521000;--muted:#7d4a35;--line:#ebd5c1;--accent:#c93400;--button:#c93400;--on-button:#fff}
