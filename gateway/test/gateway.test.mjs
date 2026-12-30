@@ -97,8 +97,10 @@ async function openConnectPage() {
 async function connect() {
   const { client_id, verifier, submit } = await openConnectPage();
   const approved = await submit({});
-  assert.equal(approved.status, 302, await approved.text());
-  const callback = new URL(approved.headers.get("Location"));
+  const html = await approved.text();
+  assert.equal(approved.status, 200, html);
+  assert.match(html, /<h1>Connected/);
+  const callback = new URL(approved.headers.get("Refresh").replace(/^\d+;url=/, ""));
   assert.equal(callback.origin + callback.pathname, REDIRECT);
   const response = await fetch(`${origin}/oauth/token`, {
     method: "POST",
@@ -152,9 +154,11 @@ test("shows a fresh form after bad details", async () => {
     const html = await response.text();
     assert.equal(response.status, 400);
     assert.match(html, message);
+    assert.match(html, /Not connected\./);
+    assert.ok(!html.includes("wrong-token"), "never echoes the token");
     const cookie = response.headers.getSetCookie().map((value) => value.split(";")[0]).join("; ");
     const handle = html.match(/name="handle" value="([^"]+)"/)[1];
-    assert.equal((await submit({ handle }, { Cookie: cookie })).status, 302, "the fresh form works");
+    assert.equal((await submit({ handle }, { Cookie: cookie })).status, 200, "the fresh form works");
   }
 });
 
@@ -164,7 +168,7 @@ test("forged and reused forms contact nothing", async () => {
   assert.equal((await submit({}, { "Sec-Fetch-Site": "cross-site" })).status, 403);
   assert.equal((await submit({ handle: "forged" })).status, 400);
   assert.equal(forwarded.length, before);
-  assert.equal((await submit({})).status, 302);
+  assert.equal((await submit({ token: `MCP_TOKEN=${WORKER_TOKEN}` })).status, 200, "accepts the whole line");
   const used = forwarded.length;
   assert.equal((await submit({})).status, 400);
   assert.equal(forwarded.length, used);

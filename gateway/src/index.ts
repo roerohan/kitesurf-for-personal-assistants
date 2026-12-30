@@ -1,6 +1,6 @@
 import { env as globalEnv } from "cloudflare:workers";
 import { AuthorizationError, CimdFetchError, OAuthProvider, type OAuthHelpers, type OAuthResourceContext } from "@cloudflare/workers-oauth-provider";
-import { connectPage, errorPage, landingPage, privacyPage } from "./pages";
+import { connectedPage, connectPage, errorPage, landingPage, privacyPage } from "./pages";
 import { isPostQuantum, parseWorkerUrl, readLimited } from "./policy";
 
 type GatewayEnv = Env & { OAUTH_PROVIDER: OAuthHelpers };
@@ -82,14 +82,14 @@ async function authorize(request: Request, env: GatewayEnv): Promise<Response> {
     try {
       connection = {
         workerUrl: parseWorkerUrl(form.get("url") ?? "", publicUrl.hostname),
-        workerToken: (form.get("token") ?? "").trim(),
+        workerToken: (form.get("token") ?? "").trim().replace(/^MCP_TOKEN=/, ""), // People paste the whole line.
       };
       if (!/^[\x21-\x7e]{24,512}$/.test(connection.workerToken)) throw new Error("MCP_TOKEN must be at least 24 characters, with no spaces.");
       await checkWorker(connection);
     } catch (error) {
       const details = await oauth.describeConsent(approved.request);
       const retry = await oauth.beginConsent(approved.request);
-      return connectPage(details, retry.handle, retry.headers, (error as Error).message);
+      return connectPage(details, retry.handle, retry.headers, (error as Error).message, form.get("url") ?? "");
     }
 
     const { redirectTo } = await oauth.completeAuthorization({
@@ -100,9 +100,7 @@ async function authorize(request: Request, env: GatewayEnv): Promise<Response> {
       scope: approved.request.scope,
       props: connection,
     });
-    approved.headers.set("Location", redirectTo);
-    approved.headers.set("Cache-Control", "no-store");
-    return new Response(null, { status: 302, headers: approved.headers });
+    return connectedPage(redirectTo, approved.headers);
   } catch (error) {
     if (error instanceof AuthorizationError && error.redirectTo) return Response.redirect(error.redirectTo, 302);
     if (error instanceof AuthorizationError) return errorPage(error.description);

@@ -53,6 +53,8 @@ footer{margin-top:4rem;padding-top:1.25rem;border-top:1px solid var(--line);colo
 label{display:block;font-weight:550;margin:1rem 0 .35rem}
 input{width:100%;padding:.65rem .75rem;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line)}
 form .actions{margin:1.5rem 0}
+.error{border:1px solid var(--accent);border-left-width:5px;background:var(--card);padding:.8rem 1rem;margin:1.25rem 0}
+.error strong{color:var(--accent)}
 @media(max-width:44rem){.wide{padding-top:3rem}.flow,.split{grid-template-columns:1fr}.flow li+li,.split>div+div{border-left:0;border-top:1px solid var(--line)}.flow li+li::before{content:"\\2193";left:auto;right:1.25rem;top:-.85rem}.steps li{grid-template-columns:2rem minmax(0,1fr)}}
 `;
 
@@ -105,7 +107,7 @@ export const landingPage = (origin: string) =>
 export const errorPage = (message: string, status = 400) =>
   page("Could not connect", `<p>${escape(message)}</p><p>Start again from your assistant.</p>`, status);
 
-export function connectPage(details: ConsentDescription, handle: string, headers: Headers, error = ""): Response {
+export function connectPage(details: ConsentDescription, handle: string, headers: Headers, error = "", workerUrl = ""): Response {
   const origin = details.clientDomain
     ? `Published by <strong>${escape(details.clientDomain)}</strong>.`
     : "This app registered itself, so its name is not verified.";
@@ -114,13 +116,13 @@ export function connectPage(details: ConsentDescription, handle: string, headers
     : "";
   return page(
     `Connect ${details.clientName} to your Worker`,
-    `<p>${origin} Access will be sent to <strong>${escape(details.redirectHost)}</strong>.</p>${loopback}
+    `${error && `<p class="error" role="alert"><strong>Not connected.</strong> ${escape(error)}</p>`}
+<p>${origin} Access will be sent to <strong>${escape(details.redirectHost)}</strong>.</p>${loopback}
 <p>It will be able to open public web pages through your Worker. No Worker yet? <a href="/">Set one up</a>.</p>
-${error && `<p role="alert"><strong>${escape(error)}</strong></p>`}
 <form method="post" action="/authorize">
 <input type="hidden" name="handle" value="${escape(handle)}">
 <label for="url">Worker URL</label>
-<input id="url" name="url" type="url" required placeholder="https://your-worker.workers.dev">
+<input id="url" name="url" type="url" required placeholder="https://your-worker.workers.dev" value="${escape(workerUrl)}">
 <label for="token">MCP_TOKEN</label>
 <input id="token" name="token" type="password" required autocomplete="off">
 <div class="actions"><button name="decision" value="approve">Connect</button>
@@ -128,6 +130,18 @@ ${error && `<p role="alert"><strong>${escape(error)}</strong></p>`}
 </form>
 <p class="muted">Your URL and token are stored encrypted. This gateway decrypts them while handling each request. <a href="/privacy">Privacy</a></p>`,
     error ? 400 : 200,
+    headers,
+  );
+}
+
+/** Confirms success, then returns to the assistant. Works without JavaScript. */
+export function connectedPage(redirectTo: string, headers: Headers): Response {
+  headers.set("Refresh", `2;url=${redirectTo}`);
+  return page(
+    "Connected",
+    `<p>Your Worker is connected. Taking you back to your assistant to finish.</p>
+<p class="actions"><a class="button" href="${escape(redirectTo)}">Continue</a></p>`,
+    200,
     headers,
   );
 }
